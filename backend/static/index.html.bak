@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat with Bot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+        }
+        #chatbox {
+            border: 1px solid #ccc;
+            padding: 10px;
+            height: 400px;
+            overflow-y: scroll;
+            margin-bottom: 10px;
+        }
+        .message {
+            margin: 5px 0;
+        }
+        .user {
+            font-weight: bold;
+        }
+        .bot {
+            color: green;
+        }
+        #user_input {
+            width: 80%;
+            padding: 5px;
+        }
+        #send_btn {
+            padding: 5px 10px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Chat with Bot</h2>
+    <div id="chatbox"></div>
+    <input type="text" id="user_input" placeholder="Type your message..." />
+    <button id="send_btn">Send</button>
+
+    <script>
+        const chatbox = document.getElementById("chatbox");
+        const input = document.getElementById("user_input");
+        const sendBtn = document.getElementById("send_btn");
+
+        function addMessage(sender, text) {
+            const msg = document.createElement("div");
+            msg.className = "message " + sender;
+            msg.innerHTML = `<strong>${sender}:</strong> ${text}`;
+            chatbox.appendChild(msg);
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const userMsg = input.value.trim();
+            if (!userMsg) return;
+            addMessage("You", userMsg);
+            input.value = "";
+
+            try {
+                const res = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ user_message: userMsg })
+                });
+                const data = await res.json();
+                addMessage("Bot", data.reply || data.error);
+            } catch (err) {
+                addMessage("Bot", "Error: " + err.message);
+            }
+        }
+
+        sendBtn.addEventListener("click", sendMessage);
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") sendMessage();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Acme Bakery — Fresh Pastries</title>
+  <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="hero">
+      <div class="container">
+        <h1>Acme Bakery</h1>
+        <p>Fresh-baked pastries, bread, and coffee — baked daily.</p>
+      </div>
+    </header>
+
+    <main class="container">
+      <section>
+        <h2>Our Bestsellers</h2>
+        <ul class="products">
+          <li>
+            <h3>Sourdough Loaf</h3>
+            <p>Slow-fermented, crusty, and chewy.</p>
+          </li>
+          <li>
+            <h3>Almond Croissant</h3>
+            <p>Flaky, buttery, with almond cream.</p>
+          </li>
+          <li>
+            <h3>Cinnamon Roll</h3>
+            <p>Sticky, gooey, and topped with icing.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Visit Us</h2>
+        <p>123 Market St, Sunnyvale — Open daily 7am–4pm</p>
+      </section>
+    </main>
+
+    <footer class="container">
+      <p>© Acme Bakery</p>
+    </footer>
+
+    <!-- Chat widget: toggleable panel in the bottom-right so the site content remains visible -->
+    <div id="chat-root">
+      <button id="chat-toggle" aria-label="Open chat">Chat</button>
+      <div id="chat-panel" aria-hidden="true">
+  <!-- iframe src points to the local demo widget so this site works without the backend -->
+  <iframe id="chat-iframe" src="widget/embed.html" title="Chat with Acme"></iframe>
+        <button id="chat-close" aria-label="Close chat">×</button>
+      </div>
+    </div>
+
+    <script>
+      const toggle = document.getElementById('chat-toggle');
+      const panel = document.getElementById('chat-panel');
+      const closeBtn = document.getElementById('chat-close');
+      const iframe = document.getElementById('chat-iframe');
+
+      function openChat(){
+        panel.style.display = 'block';
+        panel.setAttribute('aria-hidden', 'false');
+      }
+      function closeChat(){
+        panel.style.display = 'none';
+        panel.setAttribute('aria-hidden', 'true');
+      }
+
+      toggle.addEventListener('click', ()=>{
+        const hidden = panel.getAttribute('aria-hidden') === 'true';
+        if(hidden) openChat(); else closeChat();
+      });
+      closeBtn.addEventListener('click', closeChat);
+
+      // If iframe fails to load, show a friendly fallback message
+      iframe.addEventListener('error', ()=>{
+        closeChat();
+        toggle.innerText = 'Chat (offline)';
+        toggle.onclick = ()=>alert('Start the backend (uvicorn) on port 8000 to enable the chat widget.');
+      });
+
+      // listen for messages from embed to allow closing
+      window.addEventListener('message', (ev)=>{ try{ if(ev.data && ev.data.type === 'la-widget-closed') closeChat(); }catch(e){} });
+    </script>
+  </body>
+</html>

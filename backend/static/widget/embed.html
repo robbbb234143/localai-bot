@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Chat</title>
+    <style>html,body{height:100%;margin:0}iframe#inner{width:100%;height:100%;border:0;border-radius:12px;}</style>
+  </head>
+  <body>
+    <!-- embed the full client UI inside this iframe; we host the main UI at /static/index.html -->
+    <iframe id="inner" src="/static/index.html" title="Chat client"></iframe>
+
+    <script>
+      // allow parent to close widget by sending {type:'la-widget-close'} via postMessage
+      // we also forward a ready message
+      window.addEventListener('message', (ev)=>{
+        try{
+          if(ev && ev.data && ev.data.type === 'la-widget-close'){ window.parent.postMessage({type:'la-widget-closed'}, '*'); }
+        }catch(e){}
+      });
+
+      // notify parent that embed is loaded
+      window.parent.postMessage({type:'la-widget-ready'}, '*');
+    </script>
+  </body>
+</html>

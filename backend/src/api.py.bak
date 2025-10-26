@@ -1,0 +1,38 @@
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from src.rag import get_bot_reply
+
+app = FastAPI()
+
+# Serve static files (like index.html)
+app.mount("/static", StaticFiles(directory="src/static"), name="static")
+
+
+@app.get("/", response_class=HTMLResponse)
+async def serve_index():
+    with open("src/static/index.html", "r", encoding="utf-8") as f:
+        return f.read()
+
+
+@app.post("/chat")
+async def chat(request: Request):
+    try:
+        data = await request.json()
+        user_message = data.get("user_message", "")
+        if not user_message:
+            return JSONResponse({"error": "No message provided"}, status_code=400)
+
+        # FIX HERE: call get_bot_reply properly
+        reply = get_bot_reply(user_message)
+
+        return {"reply": reply}
+
+    except Exception as e:
+        print("Error in bot reply:", e)
+        return JSONResponse({"error": str(e)}, status_code=500)
+
+
+@app.get("/status")
+async def status():
+    return {"status": "ok"}

@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  backend:
+    image: ghcr.io/YOUR_GITHUB_ORG/localai-bot-backend:latest
+    restart: always
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./logs:/app/logs
+
+  reverse-proxy:
+    image: caddy:2
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
